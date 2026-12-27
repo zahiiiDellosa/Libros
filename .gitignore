@@ -361,3 +361,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Mi Libros: datos sensibles y personales
+ConnectionStrings.config
+App_Data/*.mdf
+App_Data/*.ldf
+*.bak
+Subidas/

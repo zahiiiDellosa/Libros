@@ -1,0 +1,80 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Principal.Master.cs" Inherits="Libros.Principal" %>
+<%@ Import Namespace="BIZ" %>
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mi Libros</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="Content/Site.css" />
+    <asp:ContentPlaceHolder ID="Cabeza" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="sm" runat="server" />
+
+        <%-- Encabezado y menú --%>
+        <header class="encabezado">
+            <a class="marca" href="Inicio.aspx">Mi Libros</a>
+            <nav class="menu" aria-label="Principal">
+                <asp:Literal ID="litMenu" runat="server" />
+            </nav>
+        </header>
+
+        <%-- Aquí va el contenido de cada página --%>
+        <asp:ContentPlaceHolder ID="Contenido" runat="server"></asp:ContentPlaceHolder>
+
+        <%-- Asistente: botón flotante y ventana. Solo aparece en las páginas que lo piden (MostrarAsistente). --%>
+        <asp:Panel ID="pnlAsistente" runat="server" Visible="false">
+            <asp:UpdatePanel ID="upAsistente" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:LinkButton ID="btnAbrirAsistente" runat="server" CssClass="asistente-boton" OnClick="btnAbrirAsistente_Click"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"></path></svg> Asistente</asp:LinkButton>
+
+                    <asp:Panel ID="pnlVentana" runat="server" Visible="false" CssClass="asistente-fondo">
+                        <%-- Tocar el fondo oscuro cierra la ventana --%>
+                        <asp:LinkButton ID="btnFondo" runat="server" CssClass="asistente-fondo-cerrar" OnClick="btnCerrar_Click" ToolTip="Cerrar asistente" TabIndex="-1" />
+                        <div class="asistente-ventana" role="dialog" aria-modal="true" aria-labelledby="asistente-titulo">
+                            <div class="asistente-cabecera">
+                                <div>
+                                    <h2 id="asistente-titulo">Asistente de lectura</h2>
+                                    <p>Solo responde sobre los libros de tu Libros.</p>
+                                </div>
+                                <asp:LinkButton ID="btnCerrar" runat="server" CssClass="asistente-cerrar" OnClick="btnCerrar_Click" ToolTip="Cerrar asistente"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></asp:LinkButton>
+                            </div>
+
+                            <div class="asistente-registro" role="log" aria-live="polite" aria-label="Conversación">
+                                <asp:Repeater ID="rptMensajes" runat="server" EnableViewState="false">
+                                    <ItemTemplate>
+                                        <div class='burbuja <%# ((MensajeChat)Container.DataItem).EsUsuario ? "usuario" : "asistente" %>'><%#: ((MensajeChat)Container.DataItem).Texto %></div>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </div>
+
+                            <div class="asistente-sugerencias">
+                                <asp:LinkButton ID="btnSugerencia1" runat="server" OnCommand="Sugerencia_Command" CommandArgument="¿Qué libro no leído me recomiendas?">¿Qué libro no leído me recomiendas?</asp:LinkButton>
+                                <asp:LinkButton ID="btnSugerencia2" runat="server" OnCommand="Sugerencia_Command" CommandArgument="¿Cuál es mi libro mejor calificado?">¿Cuál es mi libro mejor calificado?</asp:LinkButton>
+                                <asp:LinkButton ID="btnSugerencia3" runat="server" OnCommand="Sugerencia_Command" CommandArgument="¿Qué estoy leyendo ahora?">¿Qué estoy leyendo ahora?</asp:LinkButton>
+                            </div>
+
+                            <%-- Con Enter se envía la pregunta (DefaultButton) --%>
+                            <asp:Panel ID="pnlEntrada" runat="server" CssClass="asistente-formulario" DefaultButton="btnEnviar">
+                                <asp:Label ID="lblPregunta" runat="server" AssociatedControlID="txtPregunta" CssClass="solo-lectores" Text="Tu pregunta" />
+                                <asp:TextBox ID="txtPregunta" runat="server" CssClass="campo" MaxLength="500" autocomplete="off" placeholder="Escribe tu pregunta sobre tus libros" />
+                                <asp:Button ID="btnEnviar" runat="server" Text="Enviar" CssClass="boton" OnClick="btnEnviar_Click" />
+                            </asp:Panel>
+                        </div>
+                    </asp:Panel>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+
+            <%-- Mientras Ollama piensa --%>
+            <asp:UpdateProgress ID="upProgreso" runat="server" AssociatedUpdatePanelID="upAsistente">
+                <ProgressTemplate>
+                    <div class="asistente-pensando" role="status">Pensando…</div>
+                </ProgressTemplate>
+            </asp:UpdateProgress>
+        </asp:Panel>
+    </form>
+</body>
+</html>
